@@ -196,7 +196,29 @@ function genreColor($genre) {
 // ===== Profile picture support =====
 
 
-/** Ensure user profile picture support exists without requiring a manual SQL import. */
+/** Create the rating table if this database was set up before ratings existed (no manual SQL import needed). */
+function ensureRatingTable(PDO $pdo): bool {
+    static $ready = false;
+    if ($ready) return true;
+    try {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS rating (
+            user_id INT NOT NULL,
+            book_id INT NOT NULL,
+            stars TINYINT NOT NULL CHECK (stars BETWEEN 1 AND 5),
+            PRIMARY KEY (user_id, book_id),
+            CONSTRAINT fk_rating_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            CONSTRAINT fk_rating_book FOREIGN KEY (book_id) REFERENCES book(book_id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $ready = true;
+        return true;
+    } catch (Throwable $e) {
+        error_log('WebShelf rating table setup failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+
+/** Add users.full_name and users.phone if they are missing (older databases). */
 function ensureUserContactColumns(PDO $pdo): bool {
     static $ready = false;
     if ($ready) return true;
@@ -234,6 +256,7 @@ function phoneError(string $phone, bool $required): string {
 }
 
 
+/** Ensure user profile picture support exists without requiring a manual SQL import. */
 function ensureUserProfileColumn(PDO $pdo): bool {
     static $ready = false;
     if ($ready) return true;

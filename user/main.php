@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 requireLogin();
+ensureRatingTable($pdo);
 
 
 // ===== Request setup =====
@@ -85,13 +86,14 @@ $stmt->execute([$userId]);
 $inProgressCount = (int)$stmt->fetchColumn();
 // Popular picks: up to 5 books ranked by (times saved to a shelf + number of ratings), ties broken by average stars
 $popular = $pdo->query(
-    "SELECT b.book_id, b.title, b.author, b.genre, b.gutenberg_id,
-            (SELECT COUNT(*) FROM shelf s WHERE s.book_id = b.book_id) AS saves,
-            (SELECT COUNT(*) FROM rating r WHERE r.book_id = b.book_id) AS rating_count,
-            (SELECT ROUND(AVG(r.stars), 1) FROM rating r WHERE r.book_id = b.book_id) AS avg_rating
-     FROM book b
-     HAVING saves + rating_count > 0
-     ORDER BY saves + rating_count DESC, avg_rating DESC, b.title LIMIT 5"
+    "SELECT * FROM (
+         SELECT b.book_id, b.title, b.author, b.genre, b.gutenberg_id,
+                (SELECT COUNT(*) FROM shelf s WHERE s.book_id = b.book_id) AS saves,
+                (SELECT COUNT(*) FROM rating r WHERE r.book_id = b.book_id) AS rating_count,
+                (SELECT ROUND(AVG(r.stars), 1) FROM rating r WHERE r.book_id = b.book_id) AS avg_rating
+         FROM book b) t
+     WHERE saves + rating_count > 0
+     ORDER BY saves + rating_count DESC, avg_rating DESC, title LIMIT 5"
 )->fetchAll(PDO::FETCH_ASSOC);
 // Distinct genres for the chips
 $genres = $pdo->query("SELECT DISTINCT genre FROM book ORDER BY genre")->fetchAll(PDO::FETCH_COLUMN);

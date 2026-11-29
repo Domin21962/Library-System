@@ -315,8 +315,13 @@
 <script>
 (function () {
     var idleMs = <?= (int)SESSION_IDLE_SECONDS * 1000 ?>, last = Date.now(), lastPing = last;
+    /* Activity in any open tab counts: the newest time is shared through localStorage (the session is shared by all tabs) */
+    function sharedLast() {
+        try { return Math.max(last, +localStorage.getItem('ws-last-active') || 0); } catch (e) { return last; }
+    }
     function active() {
         last = Date.now();
+        try { localStorage.setItem('ws-last-active', String(last)); } catch (e) { /* private mode: this tab only */ }
         if (last - lastPing > 60000) {
             lastPing = last;
             fetch(<?= json_encode(url('keepalive.php')) ?>, { credentials: 'same-origin', keepalive: true }).catch(function () {});
@@ -324,7 +329,7 @@
     }
     ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(function (e) { addEventListener(e, active, { passive: true }); });
     setInterval(function () {
-        if (Date.now() - last > idleMs) location.href = <?= json_encode(url('logout.php?timeout=1')) ?>;
+        if (Date.now() - sharedLast() > idleMs) location.href = <?= json_encode(url('logout.php?timeout=1')) ?>;
     }, 15000);
 })();
 </script>
