@@ -10,6 +10,8 @@ require_once __DIR__ . '/security.php';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= $pageTitle ?? 'WebShelf' ?></title>
+<!-- Theme: use the saved Dark/Light choice, else the device setting; runs before the CSS paints so there is no flash -->
+<script>try{var t=localStorage.getItem('ws-theme');if(!t&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="icon" type="image/png" href="<?= APP_BASE ?>/assets/img/favicon.png">
 <!-- Styles: base layout, then the book color theme, then page-specific tweaks (later files override earlier ones) -->
 <link rel="stylesheet" href="<?= APP_BASE ?>/assets/css/style.css?v=<?= @filemtime(__DIR__ . "/../assets/css/style.css") ?: 1 ?>">

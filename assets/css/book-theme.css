@@ -1,11 +1,11 @@
 :root {
     color-scheme: light;
-    --bg: #dcc8a8;
-    --panel: #f6ecdb;
-    --panel-2: #fffaf0;
-    --border: #cdb591;
+    --bg: #d6c3a1;
+    --panel: #eee1c8;
+    --panel-2: #f3e8d1;
+    --border: #c4ab86;
     --text: #3a2a1c;
-    --muted: #7d6650;
+    --muted: #6f5a45;
     --accent: #8b5e3c;
     --accent-2: #9a6a40;
     --success: #46704d;
@@ -15,15 +15,15 @@
     --radius: 14px;
     --shadow: 0 10px 28px rgba(92, 64, 38, 0.16);
     --shadow-lg: 0 16px 36px rgba(92, 64, 38, 0.22);
-    --page-edge: 3px 3px 0 -1px #efe3cc, 5px 5px 0 -2px #dccaa9;
+    --page-edge: 3px 3px 0 -1px #e3d4b6, 5px 5px 0 -2px #cdb995;
 }
  
 /* ---------- page & type ---------- */
 body {
     background:
-        radial-gradient(1100px 520px at 8% -10%, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(1100px 520px at 8% -10%, rgba(255, 255, 255, 0.25), transparent 60%),
         repeating-linear-gradient(0deg, rgba(120, 85, 50, 0.03) 0 1px, transparent 1px 4px),
-        linear-gradient(180deg, #e3d1b3 0%, #d6bf9b 100%);
+        linear-gradient(180deg, #dcc9a6 0%, #cdb68f 100%);
     background-attachment: fixed;
     animation: pageFade 0.45s ease backwards;
 }
@@ -32,7 +32,7 @@ h1, h2, h3, .brand, .auth-brand-lockup, .page-title {
 }
 a:not([class]):hover { color: #6e4a2e; }
 ::selection { background: #c9a574; color: #fff; }
-html { scrollbar-color: #b9976b #efe4cf; }
+html { scrollbar-color: #b9976b #e6d9bf; }
  
 /* ---------- custom cursor: leather arrow, quill over clickable things ---------- */
 html { cursor: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='32'%20height='32'%20viewBox='0%200%2032%2032'%3E%3Cpath%20d='M5%203v21l5.2-4.6%203.6%208.2%203.6-1.6-3.6-8.1H21z'%20fill='%238b5e3c'%20stroke='%23fffaf0'%20stroke-width='1.6'%20stroke-linejoin='round'/%3E%3C/svg%3E") 5 3, auto; }
@@ -47,16 +47,16 @@ textarea { cursor: text; }
 /* ---------- cards: pages with a leather binding ---------- */
 .card, .book-card, .dash-card, .stat-card, .admin-section {
     background: linear-gradient(90deg, rgba(139, 94, 60, 0.09) 0, rgba(139, 94, 60, 0) 16px), var(--panel);
-    box-shadow: inset 0 1px 0 #fff, var(--page-edge), var(--shadow);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--page-edge), var(--shadow);
 }
 .card, .book-card { border-left: 6px solid var(--accent); }
 .card, .book-card, .dash-card, .stat-card { animation: riseIn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
 .book-card, .dash-card { transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease; }
 .book-card:hover {
     transform: translateY(-5px) rotate(-0.6deg);
-    box-shadow: inset 0 1px 0 #fff, 4px 5px 0 -1px #efe3cc, 7px 8px 0 -2px #dccaa9, var(--shadow-lg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 4px 5px 0 -1px #e3d4b6, 7px 8px 0 -2px #cdb995, var(--shadow-lg);
 }
-.dash-card:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 #fff, var(--page-edge), var(--shadow-lg); }
+.dash-card:hover { transform: translateY(-4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), var(--page-edge), var(--shadow-lg); }
 .read-cta { transition: transform 0.2s ease; }
 .book-card:hover .read-cta { transform: translateX(4px); filter: none; }
 .book-grid > :nth-child(2), .dash-grid > :nth-child(2), .stats-row > :nth-child(2) { animation-delay: 0.04s; }
@@ -72,7 +72,7 @@ textarea { cursor: text; }
 .book-grid > :nth-child(12), .dash-grid > :nth-child(12), .stats-row > :nth-child(12) { animation-delay: 0.44s; }
  
 /* ---------- top bar & menu ---------- */
-.topbar { background: var(--panel); box-shadow: inset 0 1px 0 #fff, 0 6px 18px rgba(92, 64, 38, 0.1); }
+.topbar { background: var(--panel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(92, 64, 38, 0.1); }
 .topbar nav { box-shadow: var(--shadow-lg); background: var(--panel-2); }
 .topbar nav a { transition: padding 0.15s ease, background 0.15s ease, color 0.15s ease; }
 .topbar nav a:hover { padding-left: 17px; }
@@ -80,7 +80,7 @@ textarea { cursor: text; }
  
 /* ---------- form controls ---------- */
 input[type=text], input[type=password], input[type=email], input[type=number], textarea, select {
-    background: #fffdf8;
+    background: #f6eedb;
     transition: border-color 0.15s, box-shadow 0.15s;
 }
 input::placeholder, textarea::placeholder { color: #a8927a; }
@@ -92,10 +92,10 @@ button, .btn {
 }
 button:hover, .btn:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 16px rgba(139, 94, 60, 0.3); }
 button:active, .btn:active { transform: translateY(1px); }
-button.secondary, .btn.secondary { background: #fffaf0; color: var(--text); box-shadow: none; }
+button.secondary, .btn.secondary { background: #f3e8d1; color: var(--text); box-shadow: none; }
 button.secondary:hover, .btn.secondary:hover { border-color: var(--accent); box-shadow: 0 4px 10px rgba(139, 94, 60, 0.15); }
 button.danger { background: linear-gradient(135deg, #b9564a, #a8453a); }
-.chip:not(.chip-active) { background: #fffaf0; color: var(--text); }
+.chip:not(.chip-active) { background: #f3e8d1; color: var(--text); }
  
 /* ---------- status colors on a light page ---------- */
 .error { background: rgba(168, 69, 58, 0.08); border-color: rgba(168, 69, 58, 0.3); }
@@ -106,9 +106,9 @@ button.danger { background: linear-gradient(135deg, #b9564a, #a8453a); }
 .role-user { background: rgba(70, 112, 77, 0.13); color: #3b6342; border-color: rgba(70, 112, 77, 0.35); }
  
 /* ---------- admin area: teal cloth cover instead of brown ---------- */
-.admin-topbar { background: #e9dcc4; border-bottom: 2px solid var(--admin-accent); }
+.admin-topbar { background: #e2d3b6; border-bottom: 2px solid var(--admin-accent); }
 .admin-topbar .brand { color: #2f5252; }
-.admin-topbar .badge { background: #fffaf0; border-color: #b9cfcf; color: #345a5a; }
+.admin-topbar .badge { background: #f3e8d1; border-color: #b9cfcf; color: #345a5a; }
 .admin-activity-toast, .admin-notify-panel { box-shadow: var(--shadow-lg); }
  
 /* ---------- confirm dialog ---------- */
@@ -158,3 +158,45 @@ table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scro
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- dark theme: warm dark brown for night reading; set by the Dark/Light button (html[data-theme="dark"]) ---------- */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #14110d; --panel: #1f1a14; --panel-2: #2a231b; --border: #3d3326;
+    --text: #e6d9c4; --muted: #a8977f;
+    --accent: #9a6a3c; --accent-2: #85592f;
+    --success: #7fbf8a; --danger: #e08a7d;
+    --admin-accent: #4f8a8a; --admin-accent-2: #3f7474;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+    --page-edge: 3px 3px 0 -1px #2a231b, 5px 5px 0 -2px #231d16;
+}
+html[data-theme="dark"] body { background: linear-gradient(180deg, #1a1510 0%, #110e0a 100%); background-attachment: fixed; }
+html[data-theme="dark"] { scrollbar-color: #5a4630 #1f1a14; }
+html[data-theme="dark"] a:not([class]) { color: #d9a874; }
+html[data-theme="dark"] a:not([class]):hover { color: #ecc79b; }
+html[data-theme="dark"] ::selection { background: #6b4a2a; color: #fff; }
+html[data-theme="dark"] .card, html[data-theme="dark"] .book-card, html[data-theme="dark"] .dash-card,
+html[data-theme="dark"] .stat-card, html[data-theme="dark"] .admin-section {
+    background: var(--panel);
+    box-shadow: var(--page-edge), var(--shadow);
+}
+html[data-theme="dark"] .book-card:hover { box-shadow: 4px 5px 0 -1px #2a231b, 7px 8px 0 -2px #231d16, var(--shadow-lg); }
+html[data-theme="dark"] .dash-card:hover { box-shadow: var(--page-edge), var(--shadow-lg); }
+html[data-theme="dark"] .topbar { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
+html[data-theme="dark"] input[type=text], html[data-theme="dark"] input[type=password], html[data-theme="dark"] input[type=email],
+html[data-theme="dark"] input[type=number], html[data-theme="dark"] textarea, html[data-theme="dark"] select { background: #17130e; color: var(--text); }
+html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #8a7a64; }
+html[data-theme="dark"] button.secondary, html[data-theme="dark"] .btn.secondary,
+html[data-theme="dark"] .chip:not(.chip-active) { background: var(--panel-2); color: var(--text); }
+html[data-theme="dark"] .role-admin { color: #8fd0d0; }
+html[data-theme="dark"] .role-librarian { color: #e0b46a; }
+html[data-theme="dark"] .role-user { color: #8fcf9a; }
+html[data-theme="dark"] .admin-topbar { background: #231d16; }
+html[data-theme="dark"] .admin-topbar .brand { color: #bfe0e0; }
+html[data-theme="dark"] .admin-topbar .badge { background: var(--panel-2); border-color: #3f6b6b; color: #bfe0e0; }
+html[data-theme="dark"] .progress-fill { background: #c58f55; }
+html[data-theme="dark"] .rating-form .star { color: rgba(217, 168, 116, 0.35); }
+html[data-theme="dark"] .rating-form .star.on, html[data-theme="dark"] .rating-form .star:hover,
+html[data-theme="dark"] .rating-form .star:focus-visible { color: #e0a94a; }
+html[data-theme="dark"] .book-cover, html[data-theme="dark"] .text-cover { opacity: .92; }

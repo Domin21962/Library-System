@@ -15,6 +15,25 @@
 <script>
 /* Everything runs inside one function so no variables leak into the page */
 (function () {
+    /* Dark / Light button (bottom left of every page); the choice is remembered in this browser */
+    var root = document.documentElement;
+    var themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'theme-toggle secondary';
+    function paintThemeBtn() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        themeBtn.textContent = dark ? '☀ Light mode' : '☾ Dark mode';
+        themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    themeBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        if (next === 'dark') root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+        try { localStorage.setItem('ws-theme', next); } catch (e) { /* private mode: choice lasts for this page only */ }
+        paintThemeBtn();
+    });
+    paintThemeBtn();
+    document.body.appendChild(themeBtn);
+
     /* Mobile menu: add a hamburger button to every top bar and toggle its nav open and closed */
     document.querySelectorAll('.topbar').forEach(function (bar) {
         var nav = bar.querySelector('nav');

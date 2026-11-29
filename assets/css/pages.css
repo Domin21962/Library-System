@@ -171,3 +171,6 @@
 .rating-form .star { padding: 0 3px; font-size: 24px; line-height: 1; background: none; border: 0; box-shadow: none; color: rgba(139, 94, 60, .35); cursor: pointer; }
 .rating-form .star.on { color: #c58a2b; }
 .rating-form .star:hover, .rating-form .star:focus-visible { color: #c58a2b; }
+
+/* Dark / Light button, fixed bottom left (added by includes/footer.php) */
+.theme-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 50; padding: 8px 14px; font-size: 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; box-shadow: var(--shadow); }
