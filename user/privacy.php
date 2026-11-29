@@ -115,13 +115,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $filename = bin2hex(random_bytes(16)) . '.' . $allowed[$mime]; $relativePath = 'uploads/profiles/' . $filename;
                     // Move the file, save its path on the user, then delete the old picture
                     if (!move_uploaded_file($tmp, $directory . DIRECTORY_SEPARATOR . $filename)) $infoError = 'The image could not be saved. Check folder permissions.';
-                    else { $pdo->prepare('UPDATE users SET profile_picture = ? WHERE username = ?')->execute([$relativePath, $username]); removeProfilePictureFile($currentPath); $user['profile_picture'] = $relativePath; $infoSuccess = 'Profile picture updated.'; }
+                    else { $pdo->prepare('UPDATE users SET profile_picture = ? WHERE username = ?')->execute([$relativePath, $username]); removeProfilePictureFile($currentPath); $user['profile_picture'] = $relativePath; $infoSuccess = 'Profile picture updated.'; auditLog($pdo, 'profile_picture_changed', $username); }
                 }
             }
         }
     } elseif ($form === 'remove_picture' && $requiresCodeConfirm) {
         // Clear the stored path and delete the old picture file
-        $currentPath = profilePictureUrl($user['profile_picture'] ?? null); $pdo->prepare('UPDATE users SET profile_picture = NULL WHERE username = ?')->execute([$username]); removeProfilePictureFile($currentPath); $user['profile_picture'] = null; $infoSuccess = 'Profile picture removed.';
+        $currentPath = profilePictureUrl($user['profile_picture'] ?? null); $pdo->prepare('UPDATE users SET profile_picture = NULL WHERE username = ?')->execute([$username]); removeProfilePictureFile($currentPath); $user['profile_picture'] = null; $infoSuccess = 'Profile picture removed.'; auditLog($pdo, 'profile_picture_removed', $username);
     }
 
     // --- Account info (email) - saved immediately, same as before ---
@@ -141,6 +141,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $infoError = $err;
         } else {
             // Parameterized UPDATE: values are bound, never concatenated
+            // Which fields actually changed, for the admin's audit log (field names only, never the values)
+            $changed = [];
+            if ((string)$user['full_name'] !== $newFullName) $changed[] = 'full name';
+            if ((string)$user['phone'] !== $newPhone) $changed[] = 'phone';
+            if ((string)$user['email'] !== $newEmail) $changed[] = 'email';
+            if ($changed) auditLog($pdo, 'profile_updated', $username, ['changed' => implode(', ', $changed)]);
             $update = $pdo->prepare("UPDATE users SET email = ?, full_name = ?, phone = ? WHERE username = ?");
             $update->execute([$newEmail, $newFullName ?: null, $newPhone ?: null, $username]);
             $user['email'] = $newEmail;
@@ -175,6 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newPasswordHash = password_hash($newPassword, PASSWORD_DEFAULT);
                 $update->execute([$newPasswordHash, $username]);
                 $user['password'] = $newPasswordHash;
+                auditLog($pdo, 'password_changed', $username);
                 $pwSuccess = "Password updated.";
             }
         }
@@ -202,6 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$pending['new_password'], $username]);
             $pdo->prepare("UPDATE password_reset_codes SET used = 1 WHERE id = ?")->execute([$pending['id']]);
             $user['password'] = $pending['new_password'];
+            auditLog($pdo, 'password_changed', $username);
             $pwSuccess = "Password changed successfully.";
         }
     }

@@ -41,7 +41,7 @@ $bookTitles = $pdo->query("SELECT book_id, title FROM book")->fetchAll(PDO::FETC
 function auditDetails($json, array $bookTitles): string {
     $m = json_decode((string)$json, true);
     if (!is_array($m) || !$m) return '—';
-    $labels = ['email_confirmed' => 'Email confirmed', 'target' => 'Account', 'role' => 'New role', 'event_type' => 'Type'];
+    $labels = ['email_confirmed' => 'Email confirmed', 'target' => 'Account', 'role' => 'New role', 'event_type' => 'Type', 'changed' => 'Changed'];
     $parts = [];
     foreach ($m as $k => $v) {
         if ($k === 'book_id') { $parts[] = 'Book: ' . ($bookTitles[$v] ?? "#$v"); continue; }
@@ -69,6 +69,10 @@ function auditActionLabel(string $a): string {
         'account_registered' => 'Account registered',
         'account_created_by_admin' => 'Account created by admin',
         'role_changed' => 'Role changed',
+        'profile_updated' => 'Profile details changed',
+        'profile_picture_changed' => 'Profile picture changed',
+        'profile_picture_removed' => 'Profile picture removed',
+        'password_changed' => 'Password changed',
         'book_updated' => 'Book updated',
         'notification_created' => 'Shelf notification',
         'password_recovery_requested' => 'Password recovery requested',
