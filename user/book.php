@@ -107,18 +107,6 @@ include __DIR__ . '/../includes/header.php';
         <?php if (!empty($book['book_content'])): ?>
             <div class="reader-synopsis"><?= htmlspecialchars($book['book_content']) ?></div>
         <?php endif; ?>
-        <!-- Rating: average of all users, and a 1-5 star form for this user (POST + CSRF) -->
-        <div class="rating-box">
-            <span class="rating-avg"><?= $ratingCount > 0 ? '★ ' . $avgRating . ' (' . (int)$ratingCount . ' rating' . ($ratingCount == 1 ? '' : 's') . ')' : 'No ratings yet' ?></span>
-            <form method="post" action="rate.php" class="rating-form">
-                <?= csrf_field() ?>
-                <input type="hidden" name="book_id" value="<?= (int)$book['book_id'] ?>">
-                <span class="rating-label"><?= $myStars ? 'Your rating:' : 'Rate this book:' ?></span>
-                <?php for ($i = 1; $i <= 5; $i++): ?>
-                    <button type="submit" name="stars" value="<?= $i ?>" class="star<?= $i <= $myStars ? ' on' : '' ?>" aria-label="<?= $i ?> star<?= $i > 1 ? 's' : '' ?>">★</button>
-                <?php endfor; ?>
-            </form>
-        </div>
         <!-- Save to / remove from My Shelf (POST + CSRF), and the saved reading progress -->
         <div class="shelf-actions">
             <form method="post" action="shelf.php">
@@ -129,6 +117,18 @@ include __DIR__ . '/../includes/header.php';
                 <button type="submit" class="shelf-btn"><?= $onShelf ? '✓ On my shelf (remove)' : '＋ Add to My Shelf' ?></button>
             </form>
             <?php if ($savedPercent > 0): ?><span class="progress-label"><?= $savedPercent >= 100 ? 'Finished' : $savedPercent . '% read' ?></span><?php endif; ?>
+            <!-- Rating: average of all users, and a 1-5 star form for this user (POST + CSRF) -->
+            <div class="rating-box">
+                <span class="rating-avg"><?= $ratingCount > 0 ? '★ ' . $avgRating . ' (' . (int)$ratingCount . ' rating' . ($ratingCount == 1 ? '' : 's') . ')' : 'No ratings yet' ?></span>
+                <form method="post" action="rate.php" class="rating-form">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="book_id" value="<?= (int)$book['book_id'] ?>">
+                    <span class="rating-label"><?= $myStars ? 'Your rating:' : 'Rate this book:' ?></span>
+                    <?php for ($i = 1; $i <= 5; $i++): ?>
+                        <button type="submit" name="stars" value="<?= $i ?>" class="star<?= $i <= $myStars ? ' on' : '' ?>" aria-label="<?= $i ?> star<?= $i > 1 ? 's' : '' ?>">★</button>
+                    <?php endfor; ?>
+                </form>
+            </div>
         </div>
     </div>
 

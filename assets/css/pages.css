@@ -164,7 +164,7 @@
 }
 
 /* Star ratings: average line and the 1-5 star form on the book page; avg tag on catalog cards */
-.rating-box { margin-top: 14px; display: flex; gap: 6px 16px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.rating-box { margin-left: auto; display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; }
 .rating-avg { font-weight: 600; }
 .rating-form { display: flex; align-items: center; gap: 2px; }
 .rating-label { margin-right: 6px; font-size: 13px; opacity: .75; }
