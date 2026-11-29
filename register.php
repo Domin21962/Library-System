@@ -2,7 +2,7 @@
 /**
  * Registration page: creates a new account with a hashed password.
  * Who: public.
- * Input: POST username, email, password, confirm_password, csrf token.
+ * Input: POST username, full_name, phone, email, password, confirm_password, csrf token.
  * Tables: users (read for duplicate check, insert), audit log via helper.
  */
 
@@ -13,6 +13,7 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 // Reject any POST with an invalid CSRF token
 enforceCsrfOnPost();
+ensureUserContactColumns($pdo);
 
 
 // ===== Handle registration form submit =====
@@ -22,6 +23,8 @@ $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Read submitted fields
     $username = trim($_POST['username'] ?? '');
+    $fullName = trim(preg_replace('/\s+/', ' ', (string)($_POST['full_name'] ?? '')));
+    $phone = trim($_POST['phone'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
@@ -29,6 +32,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Validate input in order: username, email, lengths, password match
     if (!isValidUsername($username)) {
         $error = "Username must be 3-100 characters and may contain letters, numbers, spaces, dots, underscores, or hyphens.";
+    } elseif (($fullNameErr = fullNameError($fullName, true)) !== '') {
+        $error = $fullNameErr;
+    } elseif (($phoneErr = phoneError($phone, true)) !== '') {
+        $error = $phoneErr;
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 190) {
         $error = "Please enter a valid email address.";
     } elseif (strlen($username) > 100 || strlen($password) > 255) {
@@ -47,9 +54,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = "Username already exists!";
         } else {
             // Create the account; password is stored hashed, never plaintext
-            $stmt = $pdo->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
+            $stmt = $pdo->prepare("INSERT INTO users (username, full_name, phone, email, password) VALUES (?, ?, ?, ?, ?)");
             $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-            $stmt->execute([$username, $email, $passwordHash]);
+            $stmt->execute([$username, $fullName, $phone, $email, $passwordHash]);
             auditLog($pdo, 'account_registered', $username);
             $success = "Registration successful! You can now log in.";
         }
@@ -83,6 +90,10 @@ include __DIR__ . '/includes/header.php';
                 <?= csrf_field() ?>
                 <label>Username</label>
                 <input type="text" name="username" placeholder="Enter your username" required value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
+                <label>Full name</label>
+                <input type="text" name="full_name" placeholder="First and last name" required maxlength="100" value="<?= htmlspecialchars($_POST['full_name'] ?? '') ?>">
+                <label>Phone number</label>
+                <input type="tel" name="phone" placeholder="e.g. 0917 123 4567" required maxlength="20" value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>">
                 <label>Email</label>
                 <input type="text" name="email" required value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
                 <label>Password</label>

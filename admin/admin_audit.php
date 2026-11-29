@@ -64,6 +64,7 @@ function auditActionLabel(string $a): string {
         'login_confirmation_blocked_mail_disabled' => 'Confirmation blocked (email disabled)',
         'login_confirmation_blocked_mail_incomplete' => 'Confirmation blocked (email not set up)',
         'logout' => 'Logged out',
+        'session_timeout' => 'Signed out (inactive)',
         'qr_login_success' => 'Logged in with QR',
         'account_registered' => 'Account registered',
         'account_created_by_admin' => 'Account created by admin',

@@ -26,6 +26,8 @@ DROP TABLE IF EXISTS users;
 CREATE TABLE users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
+    full_name VARCHAR(100) NULL,
+    phone VARCHAR(20) NULL,
     email VARCHAR(100),
     role ENUM('Admin','Librarian','User') NOT NULL DEFAULT 'User',
     profile_picture VARCHAR(255) NULL,

@@ -18,6 +18,8 @@ enforceCsrfOnPost();
 
 // ===== Handle login form submit =====
 $error = '';
+// Sent here by the idle sign-out (logout.php?timeout=1)
+$notice = ($_GET['timeout'] ?? '') === '1' ? 'You were signed out after 15 minutes of inactivity. Please log in again.' : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Read and trim submitted credentials
@@ -146,6 +148,7 @@ include __DIR__ . '/includes/header.php';
                 <input type="text" name="username" placeholder="Enter your username" required>
                 <label>Password</label>
                 <input type="password" name="password" required>
+                <?php if ($notice && !$error): ?><div class="success"><?= htmlspecialchars($notice) ?></div><?php endif; ?>
                 <?php if ($error): ?><div class="error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
                 <button class="w-full" type="submit">Login</button>
             </form>

@@ -31,6 +31,12 @@ function url(string $path): string {
 }
 
 
+// ===== Idle sign-out =====
+
+/** Seconds of inactivity after which a signed-in user is signed out (15 minutes). */
+const SESSION_IDLE_SECONDS = 900;
+
+
 // ===== Session and security-header bootstrap (runs on include) =====
 
 // Central security bootstrap. Keep secrets out of the web root and source control.

@@ -309,6 +309,26 @@
     <?php endif; ?>
 })();
 </script>
+<?php if (!empty($_SESSION['username'])): ?>
+<!-- Idle sign-out: after SESSION_IDLE_SECONDS without mouse, keys, scroll or touch, go to logout.php?timeout=1.
+     While the user is active, ping keepalive.php about once a minute so the server does not count them as idle. -->
+<script>
+(function () {
+    var idleMs = <?= (int)SESSION_IDLE_SECONDS * 1000 ?>, last = Date.now(), lastPing = last;
+    function active() {
+        last = Date.now();
+        if (last - lastPing > 60000) {
+            lastPing = last;
+            fetch(<?= json_encode(url('keepalive.php')) ?>, { credentials: 'same-origin', keepalive: true }).catch(function () {});
+        }
+    }
+    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(function (e) { addEventListener(e, active, { passive: true }); });
+    setInterval(function () {
+        if (Date.now() - last > idleMs) location.href = <?= json_encode(url('logout.php?timeout=1')) ?>;
+    }, 15000);
+})();
+</script>
+<?php endif; ?>
 <!-- End of footer script -->
 </body>
 </html>

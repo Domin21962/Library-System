@@ -20,7 +20,7 @@ header('Expires: 0');
 
 // ===== Access check =====
 // Not requireAdmin(): that redirects, and a JSON client needs a 401 instead
-if (empty($_SESSION['username']) || (($_SESSION['role'] ?? '') !== 'Admin')) {
+if (empty($_SESSION['username']) || (($_SESSION['role'] ?? '') !== 'Admin') || sessionIsIdle()) {
     http_response_code(401);
     echo json_encode(['ok' => false, 'message' => 'Admin session required.']);
     exit;

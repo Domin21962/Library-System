@@ -1,6 +1,6 @@
 <?php
 /**
- * Logout: ends the session and returns to the login page.
+ * Logout: ends the session and returns to the login page (also used for the idle sign-out, with ?timeout=1).
  * Who: any signed-in user (harmless for others).
  * Input: none.
  * Tables: audit log only (via helper).
@@ -15,7 +15,9 @@ require_once __DIR__ . '/config/db.php';
 // ===== Record the logout =====
 // Remember who logged out (may be null if session already gone)
 $auditUser = $_SESSION['username'] ?? null;
-auditLog($pdo, 'logout', $auditUser);
+// ?timeout=1 comes from the idle sign-out (includes/functions.php requireLogin and the footer timer)
+$timedOut = ($_GET['timeout'] ?? '') === '1' && $auditUser !== null;
+auditLog($pdo, $timedOut ? 'session_timeout' : 'logout', $auditUser);
 
 
 // ===== Destroy the session =====
@@ -32,5 +34,5 @@ session_destroy();
 
 // ===== Redirect =====
 // Back to the login page
-header('Location: ' . url('login.php'));
+header('Location: ' . url('login.php') . ($timedOut ? '?timeout=1' : ''));
 exit;

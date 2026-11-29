@@ -101,12 +101,23 @@ function requireLogin() {
         auditLog($GLOBALS['pdo'] ?? null, 'unauthorized_access');
         redirect('login.php');
     }
+    // Idle too long: logout.php records it, ends the session and shows the login page with a notice
+    if (sessionIsIdle()) {
+        redirect('logout.php?timeout=1');
+    }
+    $_SESSION['last_activity'] = time();
     $expectedRole = getUserRole((string)$_SESSION['username']);
     if (($_SESSION['role'] ?? '') !== $expectedRole) {
         // Role changed in the database: new session id so old privileges are not kept
         session_regenerate_id(true);
         $_SESSION['role'] = $expectedRole;
     }
+}
+
+
+/** True when the signed-in user's last activity is older than SESSION_IDLE_SECONDS (background polls call this without refreshing it). */
+function sessionIsIdle(): bool {
+    return isset($_SESSION['last_activity']) && time() - (int)$_SESSION['last_activity'] > SESSION_IDLE_SECONDS;
 }
 
 
@@ -186,6 +197,43 @@ function genreColor($genre) {
 
 
 /** Ensure user profile picture support exists without requiring a manual SQL import. */
+function ensureUserContactColumns(PDO $pdo): bool {
+    static $ready = false;
+    if ($ready) return true;
+    try {
+        // Add full_name and phone to users if they are missing (older databases)
+        foreach (['full_name' => 'VARCHAR(100)', 'phone' => 'VARCHAR(20)'] as $column => $type) {
+            if (!$pdo->query("SHOW COLUMNS FROM users LIKE '$column'")->fetchAll(PDO::FETCH_ASSOC)) {
+                $pdo->exec("ALTER TABLE users ADD COLUMN $column $type NULL");
+            }
+        }
+        $ready = true;
+        return true;
+    } catch (Throwable $e) {
+        error_log('WebShelf contact column setup failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+
+/** Error text for a full name ('' when valid): 2-100 characters, letters, spaces and . ' - only. Empty is fine unless required. */
+function fullNameError(string $name, bool $required): string {
+    if ($name === '') return $required ? 'Please enter your full name.' : '';
+    if (!preg_match("/^[\\p{L}][\\p{L} .'-]{1,99}$/u", $name)) return 'Full name must be 2-100 characters: letters, spaces, dots, apostrophes or hyphens.';
+    return '';
+}
+
+
+/** Error text for a phone number ('' when valid): optional +, then 7-15 digits (spaces and dashes allowed). Empty is fine unless required. */
+function phoneError(string $phone, bool $required): string {
+    if ($phone === '') return $required ? 'Please enter your phone number.' : '';
+    if (!preg_match('/^\+?[0-9][0-9 -]*$/', $phone) || strlen($phone) > 20 || strlen(preg_replace('/\D/', '', $phone)) < 7 || strlen(preg_replace('/\D/', '', $phone)) > 15) {
+        return 'Phone number must have 7-15 digits (a leading + , spaces and dashes are allowed).';
+    }
+    return '';
+}
+
+
 function ensureUserProfileColumn(PDO $pdo): bool {
     static $ready = false;
     if ($ready) return true;

@@ -2,13 +2,14 @@
 // My Info page: view and edit the account email, profile picture and password.
 // Access: any logged-in user. Librarians and Users confirm password changes with an emailed code and may set a picture; Admins change immediately.
 // Inputs (POST): form = upload_picture, remove_picture, update_info, change_password, confirm_code, resend_code or cancel_code, plus that form's fields and _csrf.
-// Tables: users (read/update), password_reset_codes (read/write); uploads go to uploads/profiles.
+// Tables: users (read/update; includes full name and phone), password_reset_codes (read/write); uploads go to uploads/profiles.
 
 // ===== Includes and access check =====
 require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../includes/functions.php';
 ensureUserProfileColumn($pdo);
+ensureUserContactColumns($pdo);
 // Reject POSTs without a valid CSRF token
 enforceCsrfOnPost();
 require_once __DIR__ . '/../includes/mailer.php';
@@ -38,7 +39,7 @@ $pwSuccess = '';
 // ===== Data loading =====
 // Always load the real record from the database (fixes the old bug where
 // email never made it into the session - now we just read it straight from users)
-$stmt = $pdo->prepare("SELECT id, username, email, password, profile_picture FROM users WHERE username = ?");
+$stmt = $pdo->prepare("SELECT id, username, full_name, phone, email, password, profile_picture FROM users WHERE username = ?");
 $stmt->execute([$username]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -127,17 +128,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     elseif ($form === 'update_info') {
         // Changing the email needs the current password
         $newEmail = trim($_POST['email'] ?? '');
+        $newFullName = trim(preg_replace('/\s+/', ' ', (string)($_POST['full_name'] ?? '')));
+        $newPhone = trim($_POST['phone'] ?? '');
         $currentPassword = $_POST['current_password'] ?? '';
 
         if ($currentPassword === '' || !password_verify($currentPassword, (string)$user['password'])) {
             $infoError = "Current password is incorrect.";
         } elseif (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
             $infoError = "Email can't be empty.";
+        } elseif (($err = fullNameError($newFullName, !empty($user['full_name']))) !== '' || ($err = phoneError($newPhone, !empty($user['phone']))) !== '') {
+            // Old accounts may leave these blank; once saved they cannot be emptied
+            $infoError = $err;
         } else {
             // Parameterized UPDATE: values are bound, never concatenated
-            $update = $pdo->prepare("UPDATE users SET email = ? WHERE username = ?");
-            $update->execute([$newEmail, $username]);
+            $update = $pdo->prepare("UPDATE users SET email = ?, full_name = ?, phone = ? WHERE username = ?");
+            $update->execute([$newEmail, $newFullName ?: null, $newPhone ?: null, $username]);
             $user['email'] = $newEmail;
+            $user['full_name'] = $newFullName;
+            $user['phone'] = $newPhone;
             $infoSuccess = "Info updated.";
         }
     }
@@ -253,7 +261,7 @@ include __DIR__ . '/../includes/header.php';
         ?>
         <!-- Avatar: uploaded picture or initials -->
         <?php if ($requiresCodeConfirm && $picture): ?><img class="profile-avatar profile-avatar-image" src="<?= htmlspecialchars(url($picture)) ?>" alt="Profile picture"><?php else: ?><div class="profile-avatar"><?= htmlspecialchars($initial) ?></div><?php endif; ?>
-        <h3 class="m-0-0-4"><?= htmlspecialchars($username) ?></h3>
+        <h3 class="m-0-0-4"><?= htmlspecialchars(($user['full_name'] ?? '') !== '' ? $user['full_name'] : $username) ?></h3>
         <div class="subtitle mb-20"><?= htmlspecialchars($role) ?> account</div>
         <?php if ($requiresCodeConfirm): ?>
         <!-- Picture upload form (Librarian/User only) -->
@@ -267,7 +275,7 @@ include __DIR__ . '/../includes/header.php';
         <?php endif; ?>
         <form class="text-left" method="post">
             <!-- Account info form (email) - needs the current password -->
-            <?= csrf_field() ?><input type="hidden" name="form" value="update_info"><label>Email</label><input type="text" name="email" value="<?= htmlspecialchars($user['email']) ?>" required><label>Current Password</label><input type="password" name="current_password" required placeholder="Required to save changes">
+            <?= csrf_field() ?><input type="hidden" name="form" value="update_info"><label>Full name</label><input type="text" name="full_name" maxlength="100" value="<?= htmlspecialchars((string)($user['full_name'] ?? '')) ?>" placeholder="First and last name"><label>Phone number</label><input type="tel" name="phone" maxlength="20" value="<?= htmlspecialchars((string)($user['phone'] ?? '')) ?>" placeholder="e.g. 0917 123 4567"><label>Email</label><input type="text" name="email" value="<?= htmlspecialchars($user['email']) ?>" required><label>Current Password</label><input type="password" name="current_password" required placeholder="Required to save changes">
             <?php if ($infoError): ?><div class="error"><?= htmlspecialchars($infoError) ?></div><?php endif; ?><?php if ($infoSuccess): ?><div class="success"><?= htmlspecialchars($infoSuccess) ?></div><?php endif; ?><button class="w-full" type="submit">Save Information</button>
         </form>
     </div>
