@@ -8,6 +8,7 @@ CREATE DATABASE IF NOT EXISTS library_db;
 USE library_db;
 
 -- Drop children first so foreign keys do not block the drops
+DROP TABLE IF EXISTS rating;
 DROP TABLE IF EXISTS reading_progress;
 DROP TABLE IF EXISTS shelf;
 DROP TABLE IF EXISTS borrow_return;
@@ -64,6 +65,16 @@ CREATE TABLE reading_progress (
     UNIQUE KEY uq_progress_user_book (user_id, book_id),
     CONSTRAINT fk_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_progress_book FOREIGN KEY (book_id) REFERENCES book(book_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Rating: a user's 1-5 stars for a book. One row per user and book (the primary key); the average is computed, not stored.
+CREATE TABLE rating (
+    user_id INT NOT NULL,
+    book_id INT NOT NULL,
+    stars TINYINT NOT NULL CHECK (stars BETWEEN 1 AND 5),
+    PRIMARY KEY (user_id, book_id),
+    CONSTRAINT fk_rating_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_rating_book FOREIGN KEY (book_id) REFERENCES book(book_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ===== Account recovery and sign-in =====

@@ -2,7 +2,7 @@
 // Catalog page (home for Users and Admins): browse or search books, see shelf stats, Continue Reading and genre chips.
 // Access: any logged-in user; Librarians are redirected to librarian.php.
 // Inputs (GET): keyword = search text (title, author or genre); empty shows the whole catalog.
-// Tables: book, shelf and reading_progress (read only).
+// Tables: book, shelf, reading_progress and rating (read only).
 
 // ===== Includes and access check =====
 require_once __DIR__ . '/../includes/security.php';
@@ -23,7 +23,8 @@ if ($role === 'Librarian') {
 
 // ===== Data loading =====
 // Columns every catalog card needs
-$availabilitySelect = "b.book_id, b.title, b.author, b.year, b.genre, b.publisher, b.book_content, b.gutenberg_id";
+$availabilitySelect = "b.book_id, b.title, b.author, b.year, b.genre, b.publisher, b.book_content, b.gutenberg_id,
+    (SELECT ROUND(AVG(r.stars), 1) FROM rating r WHERE r.book_id = b.book_id) AS avg_rating";
 
 // Search text from the query string; blank means browse all
 $keyword = trim($_GET['keyword'] ?? '');
@@ -190,6 +191,7 @@ include __DIR__ . '/../includes/header.php';
                 <div class="meta">
                     <span class="tag"><?= htmlspecialchars($book['genre']) ?></span>
                     <?php if ((int)$book['year'] > 0): ?><span class="tag"><?= (int)$book['year'] ?></span><?php endif; ?>
+                    <?php if ($book['avg_rating'] !== null): ?><span class="tag">★ <?= htmlspecialchars((string)$book['avg_rating']) ?></span><?php endif; ?>
                 </div>
                 <div class="read-cta">📖 Click to read</div>
                 <?= progressBar((int)($progress[$book['book_id']] ?? 0)) ?>

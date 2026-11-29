@@ -2,7 +2,7 @@
 // Book reader page: shows one book's details and full text, lets the user save it to My Shelf, and remembers where they stopped reading.
 // Access: any logged-in user (Admin/Librarian/User).
 // Inputs (GET): id = numeric book id (anything else goes back to the catalog).
-// Tables: book, shelf and reading_progress (read only here; progress is written by user/progress.php, the shelf by user/shelf.php).
+// Tables: book, shelf, reading_progress and rating (read only here; progress is written by user/progress.php, the shelf by user/shelf.php, ratings by user/rate.php).
 
 // ===== Includes and access check =====
 require_once __DIR__ . '/../includes/security.php';
@@ -54,6 +54,13 @@ $onShelf = (bool)$stmt->fetchColumn();
 $stmt = $pdo->prepare("SELECT percent FROM reading_progress WHERE user_id = ? AND book_id = ?");
 $stmt->execute([$userId, (int)$book['book_id']]);
 $savedPercent = (int)$stmt->fetchColumn();
+// Ratings: average and count for everyone, plus this user's own stars
+$stmt = $pdo->prepare("SELECT ROUND(AVG(stars), 1), COUNT(*) FROM rating WHERE book_id = ?");
+$stmt->execute([(int)$book['book_id']]);
+[$avgRating, $ratingCount] = $stmt->fetch(PDO::FETCH_NUM);
+$stmt = $pdo->prepare("SELECT stars FROM rating WHERE user_id = ? AND book_id = ?");
+$stmt->execute([$userId, (int)$book['book_id']]);
+$myStars = (int)$stmt->fetchColumn();
 
 // full_text is populated by tools/import_texts.php (downloads public-domain texts
 // from Project Gutenberg). If it hasn't been run yet, this will just be empty.
@@ -100,6 +107,18 @@ include __DIR__ . '/../includes/header.php';
         <?php if (!empty($book['book_content'])): ?>
             <div class="reader-synopsis"><?= htmlspecialchars($book['book_content']) ?></div>
         <?php endif; ?>
+        <!-- Rating: average of all users, and a 1-5 star form for this user (POST + CSRF) -->
+        <div class="rating-box">
+            <span class="rating-avg"><?= $ratingCount > 0 ? '★ ' . $avgRating . ' (' . (int)$ratingCount . ' rating' . ($ratingCount == 1 ? '' : 's') . ')' : 'No ratings yet' ?></span>
+            <form method="post" action="rate.php" class="rating-form">
+                <?= csrf_field() ?>
+                <input type="hidden" name="book_id" value="<?= (int)$book['book_id'] ?>">
+                <span class="rating-label"><?= $myStars ? 'Your rating:' : 'Rate this book:' ?></span>
+                <?php for ($i = 1; $i <= 5; $i++): ?>
+                    <button type="submit" name="stars" value="<?= $i ?>" class="star<?= $i <= $myStars ? ' on' : '' ?>" aria-label="<?= $i ?> star<?= $i > 1 ? 's' : '' ?>">★</button>
+                <?php endfor; ?>
+            </form>
+        </div>
         <!-- Save to / remove from My Shelf (POST + CSRF), and the saved reading progress -->
         <div class="shelf-actions">
             <form method="post" action="shelf.php">
