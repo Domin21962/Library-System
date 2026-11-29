@@ -102,7 +102,7 @@ include __DIR__ . '/../includes/header.php';
         <?php elseif ($role === 'Librarian'): ?>
             <a href="<?= url('librarian/librarian.php') ?>">🧑‍🏫 Monitor Users</a>
         <?php endif; ?>
-        <a href="<?= url('qr_login.php') ?>">QR Login</a>
+        <a href="<?= url('qr_login.php') ?>">Quick Login</a>
         <a href="shelf.php">My Shelf</a>
         <a href="profile.php">Profile</a>
         <a href="<?= url('logout.php') ?>">Logout</a>

@@ -39,7 +39,7 @@ include __DIR__ . '/../includes/header.php';
 <div class="topbar">
     <div class="brand"><img class="brand-logo" width="34" height="34" src="<?= APP_BASE ?>/assets/img/logo.png" alt="WebShelf logo"> WebShelf <span class="badge"><?= htmlspecialchars($username) ?> · Librarian</span></div>
     <nav>
-        <a href="<?= url('qr_login.php') ?>">QR Login</a>
+        <a href="<?= url('qr_login.php') ?>">Quick Login</a>
         <a href="<?= url('user/profile.php') ?>">Profile</a>
         <a href="<?= url('logout.php') ?>">Logout</a>
     </nav>

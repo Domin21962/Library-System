@@ -42,7 +42,7 @@ include __DIR__ . '/../includes/header.php';
     <nav>
         <a href="main.php">Catalog</a>
         <a href="shelf.php">My Shelf</a>
-        <a href="<?= url('qr_login.php') ?>">QR Login</a>
+        <a href="<?= url('qr_login.php') ?>">Quick Login</a>
         <a href="profile.php">Profile</a>
         <a href="privacy.php">Privacy</a>
         <a href="<?= url('logout.php') ?>">Logout</a>

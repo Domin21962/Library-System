@@ -152,8 +152,8 @@ include __DIR__ . '/includes/header.php';
                 <?php if ($error): ?><div class="error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
                 <button class="w-full" type="submit">Login</button>
             </form>
-            <!-- Alternative: QR code login -->
-            <a class="btn secondary w-full text-center mt-10" href="qr_login.php">▣ Login with QR Code</a>
+            <!-- Alternative: Quick Login (QR code) -->
+            <a class="btn secondary w-full text-center mt-10" href="qr_login.php">▣ Quick Login</a>
             <!-- Recovery links -->
             <p class="footer-link mb-8">
                 <a href="forgot_password.php">Forgot password?</a> · <a href="forgot_username.php">Forgot username?</a>

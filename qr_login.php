@@ -34,7 +34,7 @@ try {
         INDEX idx_qr_expiry (expires_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 } catch (PDOException $e) {
-    $error = 'QR login is not available because its database table could not be created.';
+    $error = 'Quick Login is not available because its database table could not be created.';
 }
 
 
@@ -45,7 +45,7 @@ if (isset($_GET['token']) && $error === '') {
 
     // A valid token is exactly 64 hex characters
     if (!preg_match('/^[a-f0-9]{64}$/', $rawToken)) {
-        $error = 'This QR login code is invalid.';
+        $error = 'This Quick Login code is invalid.';
     } else {
         // Look the token up by its hash; the raw token is never stored
         $hashToken = hash('sha256', $rawToken);
@@ -61,7 +61,7 @@ if (isset($_GET['token']) && $error === '') {
         // Newest matching row, if any
 
         if (!$qr) {
-            $error = 'This QR login code was not found. Generate a new QR code.';
+            $error = 'This Quick Login code was not found. Generate a new QR code.';
         } else {
             // Use PHP's clock consistently for creation and validation so a
             // MySQL/Laragon timezone mismatch cannot reject a fresh QR code.
@@ -69,12 +69,12 @@ if (isset($_GET['token']) && $error === '') {
 
             // Reject tokens that were already used
             if ((int)$qr['used'] === 1) {
-                $error = 'This QR login code has already been used. Generate a new one.';
+                $error = 'This Quick Login code has already been used. Generate a new one.';
             } elseif ((string)$qr['expires_at'] <= $now) {
                 // Burn the expired token
                 $pdo->prepare("UPDATE qr_login_tokens SET used = 1 WHERE id = ? AND used = 0")
                     ->execute([$qr['id']]);
-                $error = 'This QR login code has expired. Generate a new one.';
+                $error = 'This Quick Login code has expired. Generate a new one.';
             } else {
                 // Atomic one-time consumption prevents two devices from using
                 // the same token at the same time.
@@ -88,7 +88,7 @@ if (isset($_GET['token']) && $error === '') {
 
                 // Exactly one row changed means this request consumed the token
                 if ($consume->rowCount() !== 1) {
-                    $error = 'This QR login code is no longer valid. Generate a new one.';
+                    $error = 'This Quick Login code is no longer valid. Generate a new one.';
                 } else {
                     // Success: new session id prevents session fixation
                     session_regenerate_id(true);
@@ -150,7 +150,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'generat
 
 
 // ===== Page setup / header =====
-$pageTitle = 'QR Login - WebShelf';
+$pageTitle = 'Quick Login - WebShelf';
 include __DIR__ . '/includes/header.php';
 ?>
 <?php if (!empty($_SESSION['username'])): ?>
@@ -174,7 +174,7 @@ include __DIR__ . '/includes/header.php';
     <div class="card qr-login-card max-460 text-center">
         
         <div class="qr-icon" aria-hidden="true">▣</div>
-        <h2><?= !empty($_SESSION['username']) ? 'Generate Login QR' : 'Login with QR Code' ?></h2>
+        <h2><?= !empty($_SESSION['username']) ? 'Generate Quick Login' : 'Quick Login' ?></h2>
         <div class="subtitle">
             <?php if (!empty($_SESSION['username'])): ?>
                 Create a temporary QR code that can sign in to this account on another device.
