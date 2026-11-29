@@ -83,6 +83,16 @@ $continue = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $stmt = $pdo->prepare("SELECT COUNT(*) FROM reading_progress WHERE user_id = ? AND percent BETWEEN 1 AND 99");
 $stmt->execute([$userId]);
 $inProgressCount = (int)$stmt->fetchColumn();
+// Popular picks: up to 5 books ranked by (times saved to a shelf + number of ratings), ties broken by average stars
+$popular = $pdo->query(
+    "SELECT b.book_id, b.title, b.author, b.genre, b.gutenberg_id,
+            (SELECT COUNT(*) FROM shelf s WHERE s.book_id = b.book_id) AS saves,
+            (SELECT COUNT(*) FROM rating r WHERE r.book_id = b.book_id) AS rating_count,
+            (SELECT ROUND(AVG(r.stars), 1) FROM rating r WHERE r.book_id = b.book_id) AS avg_rating
+     FROM book b
+     HAVING saves + rating_count > 0
+     ORDER BY saves + rating_count DESC, avg_rating DESC, b.title LIMIT 5"
+)->fetchAll(PDO::FETCH_ASSOC);
 // Distinct genres for the chips
 $genres = $pdo->query("SELECT DISTINCT genre FROM book ORDER BY genre")->fetchAll(PDO::FETCH_COLUMN);
 
@@ -159,6 +169,23 @@ include __DIR__ . '/../includes/header.php';
                     <div class="author">by <?= htmlspecialchars($c['author']) ?></div>
                     <?= progressBar((int)$c['percent']) ?>
                     <div class="read-cta">▶ Resume</div>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+
+    <!-- Popular picks: most saved and most rated books (hidden while searching or when nothing has been saved or rated yet) -->
+    <?php if (!$searched && !empty($popular)): ?>
+        <h2 class="section-heading continue-heading">Popular picks</h2>
+        <div class="book-grid continue-strip">
+            <?php foreach ($popular as $p): ?>
+                <a class="book-card" href="book.php?id=<?= (int)$p['book_id'] ?>" style="border-top: 3px solid <?= genreColor($p['genre']) ?>;">
+                    <?= bookCover($p) ?>
+                    <h3><?= htmlspecialchars($p['title']) ?></h3>
+                    <div class="author">by <?= htmlspecialchars($p['author']) ?></div>
+                    <div class="pop-meta">
+                        <?php if ($p['avg_rating'] !== null): ?>★ <?= htmlspecialchars((string)$p['avg_rating']) ?> · <?php endif; ?><?= (int)$p['saves'] ?> save<?= (int)$p['saves'] === 1 ? '' : 's' ?>
+                    </div>
                 </a>
             <?php endforeach; ?>
         </div>

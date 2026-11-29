@@ -181,3 +181,6 @@
 .profile-details th { width: 32%; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .profile-details td { overflow-wrap: anywhere; }
 .card a.btn.w-full { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
+
+/* Popular picks: saves and average stars under the title */
+.continue-strip .pop-meta { margin-top: 4px; font-size: 11px; font-weight: 600; color: var(--accent); }
