@@ -79,7 +79,7 @@ textarea { cursor: text; }
 .menu-toggle { color: var(--text); background: var(--panel-2); }
  
 /* ---------- form controls ---------- */
-input[type=text], input[type=password], input[type=email], input[type=number], textarea, select {
+input[type=text], input[type=password], input[type=email], input[type=tel], input[type=number], textarea, select {
     background: #f6eedb;
     transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -184,7 +184,7 @@ html[data-theme="dark"] .stat-card, html[data-theme="dark"] .admin-section {
 html[data-theme="dark"] .book-card:hover { box-shadow: 4px 5px 0 -1px #2a231b, 7px 8px 0 -2px #231d16, var(--shadow-lg); }
 html[data-theme="dark"] .dash-card:hover { box-shadow: var(--page-edge), var(--shadow-lg); }
 html[data-theme="dark"] .topbar { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); }
-html[data-theme="dark"] input[type=text], html[data-theme="dark"] input[type=password], html[data-theme="dark"] input[type=email],
+html[data-theme="dark"] input[type=text], html[data-theme="dark"] input[type=password], html[data-theme="dark"] input[type=email], html[data-theme="dark"] input[type=tel],
 html[data-theme="dark"] input[type=number], html[data-theme="dark"] textarea, html[data-theme="dark"] select { background: #17130e; color: var(--text); }
 html[data-theme="dark"] input::placeholder, html[data-theme="dark"] textarea::placeholder { color: #8a7a64; }
 html[data-theme="dark"] button.secondary, html[data-theme="dark"] .btn.secondary,
