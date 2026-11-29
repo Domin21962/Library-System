@@ -144,6 +144,13 @@ include __DIR__ . '/../includes/header.php';
             <button type="button" id="pg-next">Next →</button>
         </div>
         <noscript><div class="reader-note">Turn on JavaScript to read the book page by page.</div></noscript>
+    <?php elseif (!$gutenbergId): ?>
+        <!-- No Gutenberg number: a modern book that is still under copyright, so there is no free full text to import -->
+        <div class="reader-note">
+            <strong>Full text not available.</strong><br><br>
+            This book is still under copyright, so WebShelf cannot show its full text. You can still save it to
+            My Shelf and rate it. The summary above describes what it is about.
+        </div>
     <?php else: ?>
         <div class="reader-note">
             <strong>Full text not imported yet.</strong><br><br>
