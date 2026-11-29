@@ -174,3 +174,10 @@
 
 /* Dark / Light button, fixed bottom left (added by includes/footer.php) */
 .theme-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 50; padding: 8px 14px; font-size: 13px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); cursor: pointer; box-shadow: var(--shadow); }
+
+/* Profile page: read-only details list */
+.profile-details { display: table; width: 100%; margin: 0 0 12px; text-align: left; border-collapse: collapse; }
+.profile-details th, .profile-details td { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.profile-details th { width: 32%; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.profile-details td { overflow-wrap: anywhere; }
+.card a.btn.w-full { display: block; text-align: center; text-decoration: none; box-sizing: border-box; }
